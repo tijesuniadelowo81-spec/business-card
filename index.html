@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CardFlow — Link-in-Bio & Digital Business Card Builder</title>
+  <!-- Tailwind CSS -->
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@1.96.0/dist/umd/lucide.min.js"></script>
+  <!-- QR code generator -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    /* Custom scrollbars for a sleek SaaS feel */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.6);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+#phoneScreen,
+#phoneScreen * {
+  box-sizing: border-box;
+}
+
+#phoneScreen .card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#phoneScreen .card-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#phoneScreen .card-icon svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+#phoneScreen .card-footer {
+  margin-top: 16px;
+  padding-bottom: 8px;
+  flex-shrink: 0;
+  opacity: 0.78;
+}
+.phone-scroll::-webkit-scrollbar {
+  display: none;
+}
+    .font-sans-theme { font-family: 'Inter', sans-serif; }
+    .font-serif-theme { font-family: 'Playfair Display', Georgia, serif; }
+    .font-mono-theme { font-family: 'JetBrains Mono', monospace; }
+
+    /* Realistic phone mockup styling */
+    .phone-frame {
+      box-shadow:
+        0 0 0 10px #1e293b,
+        0 0 0 12px #334155,
+        0 25px 50px -12px rgba(15, 23, 42, 0.45);
+    }
+
+    /* Subtle dot-grid background for the preview stage */
+    .preview-stage-bg {
+      background-color: #f1f5f9;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Toast animation */
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+
+    /* Smooth tab panel fade */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-fade {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+
+    /* Phone internal link hover */
+    .bio-link-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+    .bio-link-card:hover {
+      transform: translateY(-2px);
+    }
+    .bio-link-card:active {
+      transform: scale(0.98);
+    }
+
+    /* Color input polish */
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: none;
+      border-radius: 6px;
+    }
+
+    /* Hide scrollbar inside phone preview while keeping scroll */
+    .phone-scroll::-webkit-scrollbar {
+      width: 0px;
+    }
+  </style>
+  <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.visible{visibility:visible}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.bottom-2{bottom:.5rem}.bottom-5{bottom:1.25rem}.left-1\/2{left:50%}.left-3{left:.75rem}.right-5{right:1.25rem}.top-1\/2{top:50%}.top-3{top:.75rem}.z-20{z-index:20}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-3\.5{margin-bottom:.875rem}.ml-1{margin-left:.25rem}.mr-2{margin-right:.5rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.mt-auto{margin-top:auto}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-1{height:.25rem}.h-1\.5{height:.375rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2\.5{height:.625rem}.h-24{height:6rem}.h-3{height:.75rem}.h-3\.5{height:.875rem}.h-4{height:1rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-\[680px\]{height:680px}.h-full{height:100%}.h-screen{height:100vh}.w-1\.5{width:.375rem}.w-10{width:2.5rem}.w-16{width:4rem}.w-2\.5{width:.625rem}.w-24{width:6rem}.w-3{width:.75rem}.w-3\.5{width:.875rem}.w-32{width:8rem}.w-4{width:1rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-\[340px\]{width:340px}.w-full{width:100%}.max-w-\[280px\]{max-width:280px}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.-translate-y-1\/2{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.resize-none{resize:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-3\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.875rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.875rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem*var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-\[2px\]{border-radius:2px}.rounded-\[46px\]{border-radius:46px}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.rounded-t-xl{border-top-left-radius:.75rem;border-top-right-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-black\/10{border-color:rgba(0,0,0,.1)}.border-current{border-color:currentColor}.border-indigo-600{--tw-border-opacity:1;border-color:rgb(79 70 229/var(--tw-border-opacity,1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211/var(--tw-border-opacity,1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-transparent{border-color:transparent}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255/var(--tw-border-opacity,1))}.border-white\/60{border-color:hsla(0,0%,100%,.6)}.bg-black\/25{background-color:rgba(0,0,0,.25)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255/var(--tw-bg-opacity,1))}.bg-indigo-50\/40{background-color:rgba(238,242,255,.4)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72/var(--tw-bg-opacity,1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-50\/60{background-color:rgba(248,250,252,.6)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-900\/50{background-color:rgba(15,23,42,.5)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23/var(--tw-bg-opacity,1))}.bg-transparent{background-color:transparent}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.from-indigo-600{--tw-gradient-from:#4f46e5 var(--tw-gradient-from-position);--tw-gradient-to:rgba(79,70,229,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.to-violet-600{--tw-gradient-to:#7c3aed var(--tw-gradient-to-position)}.object-cover{-o-object-fit:cover;object-fit:cover}.p-1{padding:.25rem}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.pb-10{padding-bottom:2.5rem}.pl-9{padding-left:2.25rem}.pr-2{padding-right:.5rem}.pr-3\.5{padding-right:.875rem}.pt-14{padding-top:3.5rem}.pt-2{padding-top:.5rem}.pt-3{padding-top:.75rem}.pt-4{padding-top:1rem}.pt-8{padding-top:2rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-.025em}.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-indigo-100{--tw-text-opacity:1;color:rgb(224 231 255/var(--tw-text-opacity,1))}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254/var(--tw-text-opacity,1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229/var(--tw-text-opacity,1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.opacity-50{opacity:.5}.opacity-60{opacity:.6}.opacity-75{opacity:.75}.opacity-85{opacity:.85}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-2xl,.shadow-lg{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-indigo-200{--tw-shadow-color:#c7d2fe;--tw-shadow:var(--tw-shadow-colored)}.shadow-indigo-200\/70{--tw-shadow-color:rgba(199,210,254,.7);--tw-shadow:var(--tw-shadow-colored)}.ring-1{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-slate-700{--tw-ring-opacity:1;--tw-ring-color:rgb(51 65 85/var(--tw-ring-opacity,1))}.blur{--tw-blur:blur(8px)}.blur,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px)}.backdrop-blur,.backdrop-blur-md{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px)}.backdrop-blur-sm,.backdrop-filter{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-300{transition-duration:.3s}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}.hover\:scale-110:hover{--tw-scale-x:1.1;--tw-scale-y:1.1;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-slate-300:hover{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.hover\:bg-indigo-50:hover{--tw-bg-opacity:1;background-color:rgb(238 242 255/var(--tw-bg-opacity,1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202/var(--tw-bg-opacity,1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.hover\:bg-white:hover{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.hover\:text-slate-700:hover{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.hover\:text-slate-800:hover{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.hover\:opacity-95:hover{opacity:.95}.focus\:border-indigo-500:focus{--tw-border-opacity:1;border-color:rgb(99 102 241/var(--tw-border-opacity,1))}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-indigo-500\/30:focus{--tw-ring-color:rgba(99,102,241,.3)}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95}.active\:scale-95:active,.active\:scale-\[0\.98\]:active{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.98\]:active{--tw-scale-x:0.98;--tw-scale-y:0.98}.disabled\:opacity-30:disabled{opacity:.3}@media (min-width:640px){.sm\:col-span-2{grid-column:span 2/span 2}.sm\:block{display:block}.sm\:inline{display:inline}.sm\:inline-flex{display:inline-flex}.sm\:h-\[710px\]{height:710px}.sm\:w-\[360px\]{width:360px}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:px-3{padding-left:.75rem;padding-right:.75rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-1\.5{padding-top:.375rem;padding-bottom:.375rem}}@media (min-width:1024px){.lg\:flex{display:flex}.lg\:hidden{display:none}.lg\:w-\[460px\]{width:460px}}@media (min-width:1280px){.xl\:w-\[500px\]{width:500px}}</style>
+</head>
+<body class="bg-slate-50 text-slate-900 h-screen flex flex-col overflow-hidden">
+
+  <!-- Top Navigation Header -->
+  <header class="h-14 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm shadow-indigo-200">
+        <i data-lucide="layers" class="w-4 h-4"></i>
+      </div>
+      <div>
+        <h1 class="text-sm font-bold tracking-tight text-slate-900 leading-none">CardFlow</h1>
+        <p class="text-[11px] text-slate-500 mt-0.5 hidden sm:block">Link-in-Bio & Digital Card Builder</p>
+      </div>
+    </div>
+
+    <!-- Mobile View Toggle (hidden on lg+) -->
+    <div class="flex lg:hidden bg-slate-100 p-1 rounded-xl">
+      <button id="toggleEditorBtn" onclick="setMobileView('editor')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition">
+        Edit
+      </button>
+      <button id="togglePreviewBtn" onclick="setMobileView('preview')" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 transition">
+        Preview
+      </button>
+    </div>
+
+    <!-- Quick Header Actions -->
+    <div class="flex items-center gap-2">
+      <span id="saveStatus" class="hidden sm:inline-flex items-center gap-1.5 text-xs text-emerald-600 font-medium mr-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        Saved
+      </span>
+      <button onclick="openQRModal()" class="p-2 sm:px-3 sm:py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition" title="Show QR Code">
+        <i data-lucide="qr-code" class="w-4 h-4"></i>
+        <span class="hidden sm:inline">QR Code</span>
+      </button>
+      <button onclick="exportStandaloneHTML()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm shadow-indigo-200 transition">
+        <i data-lucide="download" class="w-4 h-4"></i>
+        <span class="hidden sm:inline">Export HTML</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Split-Screen Workspace -->
+  <main class="flex-1 flex overflow-hidden relative">
+
+    <!-- LEFT PANEL: Control Editor -->
+    <aside id="editorPanel" class="w-full lg:w-[460px] xl:w-[500px] bg-white border-r border-slate-200 flex lg:flex flex-col shrink-0 h-full overflow-hidden">
+      <!-- Navigation Tabs -->
+      <nav class="flex border-b border-slate-200 px-3 pt-2 gap-1 shrink-0 bg-slate-50/60">
+        <button data-tab="profile" onclick="switchTab('profile')" class="tab-btn flex-1 py-2.5 px-2 text-xs font-semibold rounded-t-xl border-b-2 border-indigo-600 text-indigo-600 bg-white flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="user" class="w-3.5 h-3.5"></i>
+          Profile
+        </button>
+        <button data-tab="links" onclick="switchTab('links')" class="tab-btn flex-1 py-2.5 px-2 text-xs font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
+          Links
+        </button>
+        <button data-tab="appearance" onclick="switchTab('appearance')" class="tab-btn flex-1 py-2.5 px-2 text-xs font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+          Theme
+        </button>
+        <button data-tab="export" onclick="switchTab('export')" class="tab-btn flex-1 py-2.5 px-2 text-xs font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+          Share
+        </button>
+      </nav>
+
+      <!-- Scrollable Tab Content Area -->
+      <div id="tabContent" class="flex-1 overflow-y-auto p-5 space-y-6">
+
+        <!-- TAB 1: PROFILE -->
+        <section id="tab-profile" class="tab-panel tab-fade space-y-5">
+          <!-- Avatar Editor -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <label class="block text-xs font-semibold text-slate-700 mb-3">Profile Photo</label>
+            <div class="flex items-center gap-4">
+              <img id="editorAvatarPreview" src="" alt="Avatar preview" class="w-16 h-16 rounded-2xl object-cover border-2 border-white shadow-sm bg-slate-200 shrink-0" />
+              <div class="flex-1 space-y-2">
+                <div class="flex gap-2">
+                  <label class="cursor-pointer px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-100 rounded-xl text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                    Upload Image
+                    <input type="file" id="avatarUpload" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+                  </label>
+                  <button onclick="resetAvatar()" class="px-2.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-100 rounded-xl text-xs font-medium text-slate-600 transition">
+                    Reset
+                  </button>
+                </div>
+                <input type="url" id="avatarUrl" oninput="updateProfile('avatar', this.value)" placeholder="Or paste an image URL..." class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Basic Details -->
+          <div class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Display Name</label>
+              <input type="text" id="profileName" oninput="updateProfile('name', this.value)" placeholder="e.g. Alex Rivera" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Job Title / Tagline</label>
+              <input type="text" id="profileTitle" oninput="updateProfile('title', this.value)" placeholder="e.g. Product Designer & Indie Maker" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Location</label>
+              <div class="relative">
+                <i data-lucide="map-pin" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="profileLocation" oninput="updateProfile('location', this.value)" placeholder="e.g. Lagos, Nigeria" class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Bio / Description</label>
+              <textarea id="profileBio" rows="3" oninput="updateProfile('bio', this.value)" placeholder="Write a short bio about what you do..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition resize-none"></textarea>
+            </div>
+          </div>
+
+          <!-- Digital Business Card Contact Info -->
+          <div class="pt-2 border-t border-slate-100 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Business Card Contact</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">Used for quick-action buttons & vCard (.vcf) download</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Email</label>
+                <input type="email" id="contactEmail" oninput="updateContact('email', this.value)" placeholder="alex@example.com" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Phone</label>
+                <input type="tel" id="contactPhone" oninput="updateContact('phone', this.value)" placeholder="+234 800 123 4567" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">WhatsApp Number</label>
+                <input type="tel" id="contactWhatsapp" oninput="updateContact('whatsapp', this.value)" placeholder="2348001234567 (country code first)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Website</label>
+                <input type="url" id="contactWebsite" oninput="updateContact('website', this.value)" placeholder="https://alexrivera.design" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: LINKS -->
+        <section id="tab-links" class="tab-panel tab-fade hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Your Links</h2>
+              <p class="text-xs text-slate-500">Add, reorder, or toggle visibility</p>
+            </div>
+            <button onclick="addNewLink()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-sm shadow-indigo-200 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Add Link
+            </button>
+          </div>
+
+          <div id="linksList" class="space-y-3">
+            <!-- Dynamically rendered link cards -->
+          </div>
+        </section>
+
+        <!-- TAB 3: APPEARANCE / THEMES -->
+        <section id="tab-appearance" class="tab-panel tab-fade hidden space-y-6">
+          <!-- Preset Themes -->
+          <div>
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Preset Themes</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="presetThemesGrid">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Custom Colors -->
+          <div class="pt-4 border-t border-slate-100 space-y-4">
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Custom Colors</h3>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-700">Background</span>
+                <input type="color" id="bgColorPicker" onchange="updateThemeColor('bgSolid', this.value)" class="w-8 h-7 rounded-md bg-transparent" />
+              </div>
+              <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-700">Text</span>
+                <input type="color" id="textColorPicker" onchange="updateThemeColor('textColor', this.value)" class="w-8 h-7 rounded-md bg-transparent" />
+              </div>
+              <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-700">Button Fill</span>
+                <input type="color" id="btnBgPicker" onchange="updateThemeColor('cardBg', this.value)" class="w-8 h-7 rounded-md bg-transparent" />
+              </div>
+              <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-700">Button Text</span>
+                <input type="color" id="btnTextPicker" onchange="updateThemeColor('cardText', this.value)" class="w-8 h-7 rounded-md bg-transparent" />
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block text-xs font-medium text-slate-600">Custom Background CSS (Color or Gradient)</label>
+              <input type="text" id="bgCssInput" oninput="updateThemeProp('bgStyle', this.value)" placeholder="e.g. linear-gradient(135deg, #667eea 0%, #764ba2 100%)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition" />
+            </div>
+          </div>
+
+          <!-- Button Shape -->
+          <div class="pt-4 border-t border-slate-100">
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Button Shape</h3>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button onclick="updateThemeProp('radius', '4px')" data-radius="4px" class="radius-btn py-2.5 px-3 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition flex flex-col items-center gap-1.5">
+                <span class="w-10 h-4 border-2 border-current rounded-[2px]"></span>
+                Square
+              </button>
+              <button onclick="updateThemeProp('radius', '14px')" data-radius="14px" class="radius-btn py-2.5 px-3 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition flex flex-col items-center gap-1.5">
+                <span class="w-10 h-4 border-2 border-current rounded-md"></span>
+                Rounded
+              </button>
+              <button onclick="updateThemeProp('radius', '9999px')" data-radius="9999px" class="radius-btn py-2.5 px-3 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition flex flex-col items-center gap-1.5">
+                <span class="w-10 h-4 border-2 border-current rounded-full"></span>
+                Pill
+              </button>
+            </div>
+          </div>
+
+          <!-- Font Family -->
+          <div class="pt-4 border-t border-slate-100">
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Typography</h3>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button onclick="updateThemeProp('font', 'sans')" data-font="sans" class="font-btn py-2.5 px-3 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition font-sans-theme">
+                Aa Sans
+              </button>
+              <button onclick="updateThemeProp('font', 'serif')" data-font="serif" class="font-btn py-2.5 px-3 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition font-serif-theme">
+                Aa Serif
+              </button>
+              <button onclick="updateThemeProp('font', 'mono')" data-font="mono" class="font-btn py-2.5 px-3 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition font-mono-theme">
+                Aa Mono
+              </button>
+            </div>
+          </div>
+        </section>
+
+    <!-- SHARE YOUR DIGITAL CARD -->
+     
+<!-- EXPORT & SHARE -->
+<div id="tab-export" class="space-y-6">
+
+  <!-- HEADER -->
+  <div>
+    <h3 class="text-base font-bold text-slate-900">Export & Share</h3>
+    <p class="text-xs text-slate-500 mt-1">
+      Take your digital card with you or share it with others.
+    </p>
+  </div>
+
+  <!-- SHARE CARD -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-5">
+
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h4 class="text-sm font-semibold text-slate-800">Share your card</h4>
+        <p class="text-xs text-slate-500 mt-1">Make it easy for people to find you.</p>
+      </div>
+      <i data-lucide="share-2" class="w-4 h-4 text-slate-400"></i>
+    </div>
+
+    <button
+      onclick="copyCardShareLink()"
+      class="w-full flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 transition"
+    >
+      <span class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+        <i data-lucide="link" class="w-4 h-4 text-slate-500"></i>
+        Copy shareable link
+      </span>
+      <i data-lucide="copy" class="w-4 h-4 text-slate-400"></i>
+    </button>
+
+    <div class="mt-4">
+      <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-3">
+        Share on social media
+      </p>
+
+      <div class="flex items-center gap-3">
+
+        <button onclick="shareCard('whatsapp')"
+          class="flex-1 flex flex-col items-center gap-2 py-3 rounded-xl hover:bg-emerald-50 transition">
+          <i data-lucide="message-circle" class="w-5 h-5 text-emerald-600"></i>
+          <span class="text-[10px] text-slate-600">WhatsApp</span>
+        </button>
+
+        <button onclick="shareCard('facebook')"
+          class="flex-1 flex flex-col items-center gap-2 py-3 rounded-xl hover:bg-blue-50 transition">
+          <span class="text-lg font-bold text-blue-600">f</span>
+          <span class="text-[10px] text-slate-600">Facebook</span>
+        </button>
+
+        <button onclick="shareCard('x')"
+          class="flex-1 flex flex-col items-center gap-2 py-3 rounded-xl hover:bg-slate-100 transition">
+          <i data-lucide="at-sign" class="w-5 h-5 text-slate-800"></i>
+          <span class="text-[10px] text-slate-600">X</span>
+        </button>
+
+        <button onclick="shareCard('telegram')"
+          class="flex-1 flex flex-col items-center gap-2 py-3 rounded-xl hover:bg-sky-50 transition">
+          <i data-lucide="send" class="w-5 h-5 text-sky-600"></i>
+          <span class="text-[10px] text-slate-600">Telegram</span>
+        </button>
+
+        <button onclick="shareCard('email')"
+          class="flex-1 flex flex-col items-center gap-2 py-3 rounded-xl hover:bg-orange-50 transition">
+          <i data-lucide="mail" class="w-5 h-5 text-orange-500"></i>
+          <span class="text-[10px] text-slate-600">Email</span>
+        </button>
+
+        <button onclick="shareCardNative()"
+          class="flex-1 flex flex-col items-center gap-2 py-3 rounded-xl hover:bg-slate-100 transition">
+          <i data-lucide="more-horizontal" class="w-5 h-5 text-slate-500"></i>
+          <span class="text-[10px] text-slate-600">More</span>
+        </button>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD CARD -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-5">
+
+    <div class="mb-4">
+      <h4 class="text-sm font-semibold text-slate-800">Download your card</h4>
+      <p class="text-xs text-slate-500 mt-1">
+        Choose a format to save your digital card.
+      </p>
+    </div>
+
+    <div class="divide-y divide-slate-100">
+
+      <div class="flex items-center justify-between py-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-slate-50 flex items-center justify-center">
+            <i data-lucide="image" class="w-4 h-4 text-slate-600"></i>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-slate-800">PNG Image</p>
+            <p class="text-[10px] text-slate-500">Save your card as an image.</p>
+          </div>
+        </div>
+        <button onclick="downloadCardImage()"
+          class="text-xs font-semibold text-violet-600 hover:text-violet-800">
+          Download
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between py-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-slate-50 flex items-center justify-center">
+            <i data-lucide="file-code" class="w-4 h-4 text-slate-600"></i>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-slate-800">HTML Page</p>
+            <p class="text-[10px] text-slate-500">Export an independent web page.</p>
+          </div>
+        </div>
+        <button onclick="exportStandaloneHTML()"
+          class="text-xs font-semibold text-violet-600 hover:text-violet-800">
+          Export
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- OTHER OPTIONS -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-5">
+
+    <div class="mb-4">
+      <h4 class="text-sm font-semibold text-slate-800">More options</h4>
+      <p class="text-xs text-slate-500 mt-1">
+        Additional tools for your digital card.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+
+      <button onclick="downloadVCard()"
+        class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-100 hover:bg-slate-50 text-left transition">
+        <i data-lucide="contact" class="w-4 h-4 text-slate-500"></i>
+        <span class="text-xs font-medium text-slate-700">Download vCard</span>
+      </button>
+
+      <button onclick="openQRModal()"
+        class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-100 hover:bg-slate-50 text-left transition">
+        <i data-lucide="qr-code" class="w-4 h-4 text-slate-500"></i>
+        <span class="text-xs font-medium text-slate-700">Generate QR Code</span>
+      </button>
+
+      <button onclick="copyShareableJSON()"
+        class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-100 hover:bg-slate-50 text-left transition">
+        <i data-lucide="file-json" class="w-4 h-4 text-slate-500"></i>
+        <span class="text-xs font-medium text-slate-700">Copy JSON Backup</span>
+      </button>
+
+      <button onclick="resetAllData()"
+        class="flex items-center gap-2.5 p-3 rounded-xl border border-red-100 hover:bg-red-50 text-left transition">
+        <i data-lucide="refresh-ccw" class="w-4 h-4 text-red-500"></i>
+        <span class="text-xs font-medium text-red-600">Reset Card</span>
+      </button>
+
+    </div>
+  </section>
+
+</div>
+
+<div class="max-w-md w-full bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm space-y-5">
+
+  <!-- Header -->
+  <div class="flex items-start gap-3.5">
+    <div class="w-11 h-11 rounded-2xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+      <i data-lucide="share-2" class="w-5 h-5"></i>
+    </div>
+    <div class="flex-1 pt-0.5">
+      <h4 class="text-sm font-bold text-slate-900 tracking-tight">
+        Share Your Digital Card
+      </h4>
+      <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+        Let people view your profile and connect with you instantly.
+      </p>
+    </div>
+  </div>
+
+  <!-- Copy Link Field -->
+  <div class="space-y-1.5">
+    <label for="cardShareUrl" class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-1">
+      Your Link
+    </label>
+    <div class="flex items-center gap-2 p-1.5 pl-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus-within:border-slate-400 focus-within:ring-2 focus-within:ring-slate-100 transition">
+      <i data-lucide="link-2" class="w-4 h-4 text-slate-400 shrink-0"></i>
+      <input
+        id="cardShareUrl"
+        type="text"
+        readonly
+        value="https://yourcard.app/u/username"
+        class="w-full bg-transparent text-xs font-medium text-slate-700 outline-none truncate select-all"
+      />
+      <button
+        id="copyBtn"
+        type="button"
+        onclick="handleCopyLink(this)"
+        class="shrink-0 py-2 px-3.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+      >
+        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+        <span>Copy</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Divider -->
+  <div class="flex items-center gap-3">
+    <div class="h-px bg-slate-100 flex-1"></div>
+    <span class="text-[10px] text-slate-400 font-semibold uppercase tracking-widest">
+      Quick Share
+    </span>
+    <div class="h-px bg-slate-100 flex-1"></div>
+  </div>
+
+  <!-- Social Platforms -->
+  <div class="grid grid-cols-4 gap-2.5">
+
+    <!-- WhatsApp -->
+    <button
+      type="button"
+      onclick="shareCard('whatsapp')"
+      class="group flex flex-col items-center gap-2 py-3 px-2 rounded-2xl bg-slate-50/70 hover:bg-emerald-50 border border-slate-100 hover:border-emerald-200/80 transition-all hover:-translate-y-0.5 active:scale-95 cursor-pointer"
+    >
+      <div class="w-9 h-9 rounded-full bg-emerald-100/80 group-hover:bg-emerald-500 text-emerald-600 group-hover:text-white flex items-center justify-center transition-colors">
+        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.02c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.18-4.94-4.38-.15-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.39-.24.66-.15.27.1 1.7.8 1.99.95.29.15.48.22.56.34.07.12.07.7-.17 1.38z"/>
+        </svg>
+      </div>
+      <span class="text-[11px] font-medium text-slate-600 group-hover:text-emerald-700">WhatsApp</span>
+    </button>
+
+    <!-- Facebook -->
+    <button
+      type="button"
+      onclick="shareCard('facebook')"
+      class="group flex flex-col items-center gap-2 py-3 px-2 rounded-2xl bg-slate-50/70 hover:bg-blue-50 border border-slate-100 hover:border-blue-200/80 transition-all hover:-translate-y-0.5 active:scale-95 cursor-pointer"
+    >
+      <div class="w-9 h-9 rounded-full bg-blue-100/80 group-hover:bg-blue-600 text-blue-600 group-hover:text-white flex items-center justify-center transition-colors">
+        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M13.5 21v-8.1h2.7l.4-3.1h-3.1V7.8c0-.9.2-1.5 1.6-1.5h1.7V3.5c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.4v3.1h2.7V21h3.4z"/>
+        </svg>
+      </div>
+      <span class="text-[11px] font-medium text-slate-600 group-hover:text-blue-700">Facebook</span>
+    </button>
+
+    <!-- X -->
+    <button
+      type="button"
+      onclick="shareCard('x')"
+      class="group flex flex-col items-center gap-2 py-3 px-2 rounded-2xl bg-slate-50/70 hover:bg-slate-100 border border-slate-100 hover:border-slate-300 transition-all hover:-translate-y-0.5 active:scale-95 cursor-pointer"
+    >
+      <div class="w-9 h-9 rounded-full bg-slate-200/70 group-hover:bg-slate-900 text-slate-800 group-hover:text-white flex items-center justify-center transition-colors">
+        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+        </svg>
+      </div>
+      <span class="text-[11px] font-medium text-slate-600 group-hover:text-slate-900">X</span>
+    </button>
+
+    <!-- Telegram -->
+    <button
+      type="button"
+      onclick="shareCard('telegram')"
+      class="group flex flex-col items-center gap-2 py-3 px-2 rounded-2xl bg-slate-50/70 hover:bg-sky-50 border border-slate-100 hover:border-sky-200/80 transition-all hover:-translate-y-0.5 active:scale-95 cursor-pointer"
+    >
+      <div class="w-9 h-9 rounded-full bg-sky-100/80 group-hover:bg-sky-500 text-sky-600 group-hover:text-white flex items-center justify-center transition-colors">
+        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+        </svg>
+      </div>
+      <span class="text-[11px] font-medium text-slate-600 group-hover:text-sky-700">Telegram</span>
+    </button>
+
+  </div>
+
+  <!-- Additional Sharing -->
+  <div class="grid grid-cols-2 gap-2.5">
+    <button
+      type="button"
+      onclick="shareCard('email')"
+      class="py-2.5 px-3 rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] text-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
+    >
+      <i data-lucide="mail" class="w-4 h-4 text-slate-500"></i>
+      Email
+    </button>
+
+    <button
+      type="button"
+      onclick="shareCardNative()"
+      class="py-2.5 px-3 rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] text-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
+    >
+      <i data-lucide="more-horizontal" class="w-4 h-4 text-slate-500"></i>
+      More Options
+    </button>
+  </div>
+
+  <!-- Footer Note -->
+  <p class="text-[11px] text-slate-400 text-center flex items-center justify-center gap-1.5 pt-1">
+    <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+    Anyone with this link can view your digital card.
+  </p>
+
+</div>
+
+<!-- Optional: Copy button feedback helper -->
+<script>
+  function handleCopyLink(btn) {
+    // Call your existing function
+    if (typeof copyCardShareLink === 'function') {
+      copyCardShareLink();
+    }
+
+    // Visual feedback
+    const originalHTML = btn.innerHTML;
+    btn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
+    btn.classList.add('bg-emerald-600');
+    btn.innerHTML = '<span>Copied!</span>';
+
+    setTimeout(() => {
+      btn.classList.remove('bg-emerald-600');
+      btn.classList.add('bg-slate-900', 'hover:bg-slate-800');
+      btn.innerHTML = originalHTML;
+      if (window.lucide) lucide.createIcons();
+    }, 2000);
+  }
+</script>
+      </div>
+    </aside>
+
+    <!-- RIGHT PANEL: Live Mobile Preview Stage -->
+    <section id="previewPanel" class="hidden lg:flex flex-1 preview-stage-bg items-start justify-center p-6 overflow-y-auto relative">
+      <!-- Realistic Phone Mockup -->
+      <div class="phone-frame my-auto w-[340px] sm:w-[360px] h-[680px] sm:h-[710px] rounded-[46px] bg-slate-900 relative overflow-hidden flex flex-col shrink-0">
+        <!-- Dynamic Island / Notch -->
+        <div class="absolute top-3 left-1/2 -translate-x-1/2 w-24 h-6 bg-slate-950 rounded-full z-20 flex items-center justify-end pr-2">
+          <div class="w-2.5 h-2.5 rounded-full bg-slate-800 ring-1 ring-slate-700"></div>
+        </div>
+
+        <!-- Screen Content -->
+        <div id="phoneScreen" class="w-full h-full overflow-y-auto phone-scroll pt-14 pb-10 px-6 flex flex-col items-center transition-all duration-300">
+          <!-- Rendered live by JS -->
+        </div>
+
+        <!-- Home Indicator Bar -->
+        <div class="absolute bottom-2 left-1/2 -translate-x-1/2 w-32 h-1 rounded-full bg-black/25 backdrop-blur pointer-events-none z-20"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- QR Code Modal -->
+  <div id="qrModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeQRModal(event)">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4 transform transition-all" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Share via QR Code</h3>
+        <button onclick="closeQRModal()" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 flex flex-col items-center justify-center gap-3">
+        <div id="qrCanvasContainer" class="bg-white p-3 rounded-xl shadow-sm border border-slate-100"></div>
+        <div class="text-center">
+          <p id="qrName" class="text-sm font-bold text-slate-900"></p>
+          <p id="qrSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-slate-500 leading-relaxed">
+        With a website filled in, this code opens it. Without one, it saves your name, phone and email.
+      </p>
+
+      <div class="flex gap-2">
+        <button onclick="downloadVCard()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="contact" class="w-4 h-4"></i>
+          Save vCard
+        </button>
+        <button onclick="closeQRModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // ------------------------------------------------------------------
+    // DEFAULT STATE & PRESET THEMES
+    // ------------------------------------------------------------------
+    const DEFAULT_AVATAR = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80";
+
+    const PRESET_THEMES = [
+      {
+        id: "minimal-light",
+        name: "Minimal Light",
+        bgStyle: "#f8fafc",
+        bgSolid: "#f8fafc",
+        textColor: "#0f172a",
+        subTextColor: "#64748b",
+        cardBg: "#ffffff",
+        cardText: "#0f172a",
+        cardBorder: "1px solid #e2e8f0",
+        cardShadow: "0 2px 8px rgba(15, 23, 42, 0.05)",
+        swatch: "linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)"
+      },
+      {
+        id: "midnight-dark",
+        name: "Midnight Dark",
+        bgStyle: "#0f172a",
+        bgSolid: "#0f172a",
+        textColor: "#f8fafc",
+        subTextColor: "#94a3b8",
+        cardBg: "#1e293b",
+        cardText: "#f8fafc",
+        cardBorder: "1px solid #334155",
+        cardShadow: "0 4px 12px rgba(0, 0, 0, 0.25)",
+        swatch: "linear-gradient(135deg, #0f172a 0%, #334155 100%)"
+      },
+      {
+        id: "ocean-gradient",
+        name: "Ocean Gradient",
+        bgStyle: "linear-gradient(160deg, #0ea5e9 0%, #2563eb 50%, #1e3a8a 100%)",
+        bgSolid: "#2563eb",
+        textColor: "#ffffff",
+        subTextColor: "#dbeafe",
+        cardBg: "rgba(255, 255, 255, 0.16)",
+        cardText: "#ffffff",
+        cardBorder: "1px solid rgba(255, 255, 255, 0.28)",
+        cardShadow: "0 8px 20px rgba(0, 0, 0, 0.12)",
+        swatch: "linear-gradient(135deg, #0ea5e9 0%, #1e3a8a 100%)"
+      },
+      {
+        id: "sunset-glow",
+        name: "Sunset Glow",
+        bgStyle: "linear-gradient(160deg, #fb923c 0%, #f43f5e 55%, #881337 100%)",
+        bgSolid: "#f43f5e",
+        textColor: "#ffffff",
+        subTextColor: "#ffe4e6",
+        cardBg: "rgba(255, 255, 255, 0.92)",
+        cardText: "#881337",
+        cardBorder: "1px solid rgba(255, 255, 255, 0.4)",
+        cardShadow: "0 8px 20px rgba(136, 19, 55, 0.2)",
+        swatch: "linear-gradient(135deg, #fb923c 0%, #f43f5e 100%)"
+      },
+      {
+        id: "glassmorphism",
+        name: "Glassmorphism",
+        bgStyle: "linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%)",
+        bgSolid: "#a855f7",
+        textColor: "#ffffff",
+        subTextColor: "#f3e8ff",
+        cardBg: "rgba(255, 255, 255, 0.2)",
+        cardText: "#ffffff",
+        cardBorder: "1px solid rgba(255, 255, 255, 0.35)",
+        cardShadow: "0 8px 32px rgba(31, 38, 135, 0.18)",
+        swatch: "linear-gradient(135deg, #6366f1 0%, #ec4899 100%)"
+      },
+      {
+        id: "brutalist",
+        name: "Brutalist",
+        bgStyle: "#fde047",
+        bgSolid: "#fde047",
+        textColor: "#000000",
+        subTextColor: "#1f2937",
+        cardBg: "#ffffff",
+        cardText: "#000000",
+        cardBorder: "2px solid #000000",
+        cardShadow: "4px 4px 0px #000000",
+        swatch: "linear-gradient(135deg, #fde047 0%, #facc15 100%)"
+      }
+    ];
+
+    const ICON_OPTIONS = [
+      { value: "globe", label: "Website" },
+      { value: "github", label: "GitHub" },
+      { value: "linkedin", label: "LinkedIn" },
+      { value: "twitter", label: "Twitter / X" },
+      { value: "instagram", label: "Instagram" },
+      { value: "youtube", label: "YouTube" },
+      { value: "mail", label: "Email" },
+      { value: "briefcase", label: "Portfolio" },
+      { value: "calendar", label: "Book Call" },
+      { value: "shopping-bag", label: "Store" },
+      { value: "file-text", label: "Resume" },
+      { value: "music", label: "Music" }
+    ];
+
+    const DEFAULT_STATE = {
+      profile: {
+        avatar: DEFAULT_AVATAR,
+        name: "Maya Adeyemi",
+        title: "Product Designer & Frontend Dev",
+        location: "Lagos, Nigeria",
+        bio: "Crafting clean digital products, design systems, and delightful web experiences. Let's build something great together."
+      },
+      contact: {
+        email: "maya@example.com",
+        phone: "+234 800 555 0199",
+        whatsapp: "2348005550199",
+        website: "https://mayaadeyemi.design"
+      },
+      links: [
+        { id: "l1", label: "Design Portfolio", url: "https://dribbble.com", icon: "briefcase", visible: true },
+        { id: "l2", label: "GitHub Projects", url: "https://github.com", icon: "github", visible: true },
+        { id: "l3", label: "Connect on LinkedIn", url: "https://linkedin.com", icon: "linkedin", visible: true },
+        { id: "l4", label: "Book a 30-min Coffee Chat", url: "https://cal.com", icon: "calendar", visible: true },
+        { id: "l5", label: "Follow on Instagram", url: "https://instagram.com", icon: "instagram", visible: false }
+      ],
+      theme: {
+        presetId: "minimal-light",
+        bgStyle: "#f8fafc",
+        bgSolid: "#f8fafc",
+        textColor: "#0f172a",
+        subTextColor: "#64748b",
+        cardBg: "#ffffff",
+        cardText: "#0f172a",
+        cardBorder: "1px solid #e2e8f0",
+        cardShadow: "0 2px 8px rgba(15, 23, 42, 0.05)",
+        radius: "14px",
+        font: "sans"
+      }
+    };
+
+    const STORAGE_KEY = "cardflow_builder_state_v1";
+    let state = loadState();
+
+    // ------------------------------------------------------------------
+    // PERSISTENCE
+    // ------------------------------------------------------------------
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const data = JSON.parse(saved);
+          const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          return {
+            profile: { ...base.profile, ...data.profile },
+            contact: { ...base.contact, ...data.contact },
+            links: Array.isArray(data.links) ? data.links : base.links,
+            theme: { ...base.theme, ...data.theme }
+          };
+        }
+      } catch (e) {
+        console.warn("Could not load state from localStorage", e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const status = document.getElementById("saveStatus");
+        if (status) {
+          status.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Saved`;
+        }
+      } catch (e) {
+        console.warn("Failed to save state", e);
+        const status = document.getElementById("saveStatus");
+        if (status) status.textContent = "Not saved: browser storage is full or blocked";
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // UI NAVIGATION (Tabs & Mobile View Toggle)
+    // ------------------------------------------------------------------
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      const activePanel = document.getElementById(`tab-${tabName}`);
+      if (activePanel) activePanel.classList.remove("hidden");
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add("border-indigo-600", "text-indigo-600", "bg-white");
+          btn.classList.remove("border-transparent", "text-slate-500");
+        } else {
+          btn.classList.remove("border-indigo-600", "text-indigo-600", "bg-white");
+          btn.classList.add("border-transparent", "text-slate-500");
+        }
+      });
+    }
+
+    function setMobileView(view) {
+      const editor = document.getElementById("editorPanel");
+      const preview = document.getElementById("previewPanel");
+      const btnEditor = document.getElementById("toggleEditorBtn");
+      const btnPreview = document.getElementById("togglePreviewBtn");
+
+      if (view === "preview") {
+        editor.classList.add("hidden");
+        preview.classList.remove("hidden");
+        preview.classList.add("flex");
+        btnPreview.classList.add("bg-white", "text-slate-900", "shadow-sm");
+        btnPreview.classList.remove("text-slate-600");
+        btnEditor.classList.remove("bg-white", "text-slate-900", "shadow-sm");
+        btnEditor.classList.add("text-slate-600");
+      } else {
+        preview.classList.add("hidden");
+        preview.classList.remove("flex");
+        editor.classList.remove("hidden");
+        btnEditor.classList.add("bg-white", "text-slate-900", "shadow-sm");
+        btnEditor.classList.remove("text-slate-600");
+        btnPreview.classList.remove("bg-white", "text-slate-900", "shadow-sm");
+        btnPreview.classList.add("text-slate-600");
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // TOAST NOTIFICATION
+    // ------------------------------------------------------------------
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const bg = type === "error" ? "bg-rose-600" : "bg-slate-900";
+      toast.className = `toast-enter ${bg} text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 pointer-events-auto`;
+      toast.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.2s";
+        setTimeout(() => toast.remove(), 200);
+      }, 2500);
+    }
+
+    // ------------------------------------------------------------------
+    // PROFILE & CONTACT HANDLERS
+    // ------------------------------------------------------------------
+    function populateProfileInputs() {
+      document.getElementById("editorAvatarPreview").src = state.profile.avatar || DEFAULT_AVATAR;
+      document.getElementById("avatarUrl").value = state.profile.avatar.startsWith("data:") ? "" : state.profile.avatar;
+      document.getElementById("profileName").value = state.profile.name;
+      document.getElementById("profileTitle").value = state.profile.title;
+      document.getElementById("profileLocation").value = state.profile.location;
+      document.getElementById("profileBio").value = state.profile.bio;
+
+      document.getElementById("contactEmail").value = state.contact.email;
+      document.getElementById("contactPhone").value = state.contact.phone;
+      document.getElementById("contactWhatsapp").value = state.contact.whatsapp;
+      document.getElementById("contactWebsite").value = state.contact.website;
+    }
+
+    function updateProfile(field, value) {
+      state.profile[field] = value;
+      if (field === "avatar") {
+        document.getElementById("editorAvatarPreview").src = value || DEFAULT_AVATAR;
+      }
+      saveState();
+      renderPreview();
+    }
+
+    function updateContact(field, value) {
+      state.contact[field] = value;
+      saveState();
+      renderPreview();
+    }
+
+    function handleAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const size = Math.min(400, img.width, img.height);
+          const side = Math.min(img.width, img.height);
+          const canvas = document.createElement("canvas");
+          canvas.width = canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, size, size);
+          ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+          updateProfile("avatar", canvas.toDataURL("image/jpeg", 0.85));
+          document.getElementById("avatarUrl").value = "";
+          showToast("Profile photo updated");
+        };
+        img.onerror = () => showToast("That image could not be read", "error");
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetAvatar() {
+      updateProfile("avatar", DEFAULT_AVATAR);
+      document.getElementById("avatarUrl").value = DEFAULT_AVATAR;
+      showToast("Avatar reset to default");
+    }
+
+    // ------------------------------------------------------------------
+    // LINKS MANAGER
+    // ------------------------------------------------------------------
+    function renderLinksEditor() {
+      const container = document.getElementById("linksList");
+      if (state.links.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 px-4 border-2 border-dashed border-slate-200 rounded-2xl text-slate-400">
+            <i data-lucide="link-2-off" class="w-8 h-8 mx-auto mb-2 opacity-60"></i>
+            <p class="text-xs font-medium">No links yet. Click "Add Link" to get started!</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = state.links.map((link, index) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5 transition ${link.visible ? '' : 'opacity-60'}">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button onclick="moveLink(${index}, -1)" ${index === 0 ? 'disabled' : ''} class="p-1 rounded-lg hover:bg-white text-slate-400 hover:text-slate-700 disabled:opacity-30 transition" title="Move Up">
+                <i data-lucide="chevron-up" class="w-4 h-4"></i>
+              </button>
+              <button onclick="moveLink(${index}, 1)" ${index === state.links.length - 1 ? 'disabled' : ''} class="p-1 rounded-lg hover:bg-white text-slate-400 hover:text-slate-700 disabled:opacity-30 transition" title="Move Down">
+                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+              </button>
+              <span class="text-[11px] font-bold text-slate-400 uppercase ml-1">Link ${index + 1}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleLinkVisibility(${index})" class="p-1.5 rounded-lg hover:bg-white transition ${link.visible ? 'text-indigo-600' : 'text-slate-400'}" title="${link.visible ? 'Hide link' : 'Show link'}">
+                <i data-lucide="${link.visible ? 'eye' : 'eye-off'}" class="w-4 h-4"></i>
+              </button>
+              <button onclick="deleteLink(${index})" class="p-1.5 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition" title="Delete link">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" value="${escapeHtml(link.label)}" oninput="updateLink(${index}, 'label', this.value)" placeholder="Label" class="sm:col-span-2 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition" />
+            <select onchange="updateLink(${index}, 'icon', this.value)" class="px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition">
+              ${ICON_OPTIONS.map(opt => `<option value="${opt.value}" ${link.icon === opt.value ? 'selected' : ''}>${opt.label}</option>`).join('')}
+            </select>
+          </div>
+          <input type="url" value="${escapeHtml(link.url)}" oninput="updateLink(${index}, 'url', this.value)" placeholder="https://..." class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition" />
+        </div>
+      `).join("");
+
+      lucide.createIcons();
+    }
+
+    function addNewLink() {
+      state.links.unshift({
+        id: "l_" + Date.now(),
+        label: "My New Link",
+        url: "https://example.com",
+        icon: "globe",
+        visible: true
+      });
+      saveState();
+      renderLinksEditor();
+      renderPreview();
+      showToast("New link added");
+    }
+
+    function updateLink(index, field, value) {
+      state.links[index][field] = value;
+      saveState();
+      renderPreview();
+    }
+
+    function toggleLinkVisibility(index) {
+      state.links[index].visible = !state.links[index].visible;
+      saveState();
+      renderLinksEditor();
+      renderPreview();
+    }
+
+    function deleteLink(index) {
+      if (!confirm("Delete this link?")) return;
+      state.links.splice(index, 1);
+      saveState();
+      renderLinksEditor();
+      renderPreview();
+      showToast("Link removed");
+    }
+
+    function moveLink(index, direction) {
+      const target = index + direction;
+      if (target < 0 || target >= state.links.length) return;
+      const temp = state.links[index];
+      state.links[index] = state.links[target];
+      state.links[target] = temp;
+      saveState();
+      renderLinksEditor();
+      renderPreview();
+    }
+
+    // ------------------------------------------------------------------
+    // THEMES & CUSTOMIZATION
+    // ------------------------------------------------------------------
+    function renderThemesEditor() {
+      const grid = document.getElementById("presetThemesGrid");
+      grid.innerHTML = PRESET_THEMES.map(theme => {
+        const active = state.theme.presetId === theme.id;
+        return `
+          <button onclick="applyPresetTheme('${theme.id}')" class="p-2.5 rounded-2xl border-2 text-left transition ${active ? 'border-indigo-600 bg-indigo-50/40' : 'border-slate-200 hover:border-slate-300 bg-white'}">
+            <div class="w-full h-12 rounded-xl mb-2 border border-black/10" style="background: ${theme.swatch}"></div>
+            <div class="text-[11px] font-bold text-slate-800 truncate">${theme.name}</div>
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("bgColorPicker").value = safeHex(state.theme.bgSolid, "#f8fafc");
+      document.getElementById("textColorPicker").value = safeHex(state.theme.textColor, "#0f172a");
+      document.getElementById("btnBgPicker").value = safeHex(state.theme.cardBg, "#ffffff");
+      document.getElementById("btnTextPicker").value = safeHex(state.theme.cardText, "#0f172a");
+      document.getElementById("bgCssInput").value = state.theme.bgStyle;
+
+      document.querySelectorAll(".radius-btn").forEach(btn => {
+        if (btn.dataset.radius === state.theme.radius) {
+          btn.classList.add("border-indigo-600", "bg-indigo-50", "text-indigo-700");
+        } else {
+          btn.classList.remove("border-indigo-600", "bg-indigo-50", "text-indigo-700");
+        }
+      });
+
+      document.querySelectorAll(".font-btn").forEach(btn => {
+        if (btn.dataset.font === state.theme.font) {
+          btn.classList.add("border-indigo-600", "bg-indigo-50", "text-indigo-700");
+        } else {
+          btn.classList.remove("border-indigo-600", "bg-indigo-50", "text-indigo-700");
+        }
+      });
+    }
+
+    function applyPresetTheme(presetId) {
+      const preset = PRESET_THEMES.find(t => t.id === presetId);
+      if (!preset) return;
+      state.theme = {
+        ...state.theme,
+        presetId: preset.id,
+        bgStyle: preset.bgStyle,
+        bgSolid: preset.bgSolid,
+        textColor: preset.textColor,
+        subTextColor: preset.subTextColor,
+        cardBg: preset.cardBg,
+        cardText: preset.cardText,
+        cardBorder: preset.cardBorder,
+        cardShadow: preset.cardShadow
+      };
+      saveState();
+      renderThemesEditor();
+      renderPreview();
+    }
+
+    function updateThemeColor(key, value) {
+      state.theme.presetId = "custom";
+      state.theme[key] = value;
+      if (key === "bgSolid") {
+        state.theme.bgStyle = value;
+        document.getElementById("bgCssInput").value = value;
+      }
+      saveState();
+      renderThemesEditor();
+      renderPreview();
+    }
+
+    function updateThemeProp(key, value) {
+      if (key === "bgStyle") state.theme.presetId = "custom";
+      state.theme[key] = value;
+      saveState();
+      renderThemesEditor();
+      renderPreview();
+    }
+
+    // ------------------------------------------------------------------
+    // LIVE MOBILE PREVIEW RENDER
+    // ------------------------------------------------------------------
+
+function renderPreview() {
+  const screen = document.getElementById("phoneScreen");
+  const { profile, contact, links, theme } = state;
+
+  const fontClass = theme.font === "serif"
+    ? "font-serif-theme"
+    : theme.font === "mono"
+      ? "font-mono-theme"
+      : "font-sans-theme";
+
+  screen.style.background = theme.bgStyle;
+  screen.style.color = theme.textColor;
+
+  screen.className = `w-full h-full overflow-y-auto phone-scroll pt-14 pb-10 px-6 flex flex-col items-center transition-all duration-300 ${fontClass}`;
+
+  const visibleLinks = links.filter(l => l.visible);
+
+  const quickActions = [
+    contact.email
+      ? { icon: "mail", href: `mailto:${contact.email}`, title: "Email" }
+      : null,
+
+    contact.phone
+      ? { icon: "phone", href: `tel:${contact.phone}`, title: "Call" }
+      : null,
+
+    contact.whatsapp
+      ? {
+          icon: "message-circle",
+          href: `https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`,
+          title: "WhatsApp"
+        }
+      : null,
+
+    contact.website
+      ? { icon: "globe", href: safeUrl(contact.website), title: "Website" }
+      : null
+  ].filter(Boolean);
+
+  screen.innerHTML = `
+    <!-- Avatar -->
+    <div class="relative mb-3.5 shrink-0">
+      <img
+        src="${escapeHtml(profile.avatar || DEFAULT_AVATAR)}"
+        alt="Avatar"
+        onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}'"
+        class="w-24 h-24 rounded-full object-cover shadow-lg border-4 border-white/60"
+      />
+    </div>
+
+    <!-- Name & Title -->
+    <h2 class="text-xl font-bold text-center tracking-tight leading-snug">
+      ${escapeHtml(profile.name || "Your Name")}
+    </h2>
+
+    ${profile.title ? `
+      <p class="text-xs font-medium text-center mt-1 opacity-85">
+        ${escapeHtml(profile.title)}
+      </p>
+    ` : ""}
+
+    ${profile.location ? `
+      <div class="flex items-center gap-1 text-[11px] mt-1.5 opacity-75">
+        <i data-lucide="map-pin" class="w-3 h-3"></i>
+        <span>${escapeHtml(profile.location)}</span>
+      </div>
+    ` : ""}
+
+    <!-- Bio -->
+    ${profile.bio ? `
+      <p class="text-xs text-center mt-3 leading-relaxed opacity-85 max-w-[280px]">
+        ${escapeHtml(profile.bio)}
+      </p>
+    ` : ""}
+
+    <!-- Quick Contact Icons -->
+    ${quickActions.length ? `
+      <div class="flex items-center justify-center gap-2.5 mt-4">
+        ${quickActions.map(a => `
+          <a
+            href="${escapeHtml(a.href)}"
+            target="_blank"
+            rel="noopener"
+            title="${a.title}"
+            class="w-9 h-9 rounded-full flex items-center justify-center transition hover:scale-110 active:scale-95 backdrop-blur-sm"
+            style="background:${theme.cardBg}; color:${theme.cardText}; border:${theme.cardBorder}; box-shadow:${theme.cardShadow};"
+          >
+            <i data-lucide="${a.icon}" class="w-4 h-4"></i>
+          </a>
+        `).join("")}
+      </div>
+    ` : ""}
+
+    <!-- Save Contact Button -->
+    <button
+      onclick="downloadVCard()"
+      class="mt-4 w-full py-2.5 px-4 text-xs font-bold flex items-center justify-center gap-2 transition hover:opacity-95 active:scale-[0.98]"
+      style="background:${theme.textColor}; color:${saveTextColor(theme)}; border-radius:${theme.radius}; box-shadow:0 4px 12px rgba(0,0,0,0.12);"
+    >
+      <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+      Save Contact (vCard)
+    </button>
+
+<!-- Links Stack -->
+<div class="w-full mt-5 space-y-3">
+  ${visibleLinks.map(link => `
+    <a
+      href="${escapeHtml(safeUrl(link.url))}"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="bio-link-card w-full min-h-[68px] py-4 px-4 flex items-center gap-3 text-[13px] font-semibold leading-snug transition hover:-translate-y-0.5 active:scale-[0.99]"
+      style="background:${theme.cardBg}; color:${theme.cardText}; border:${theme.cardBorder}; box-shadow:${theme.cardShadow}; border-radius:${theme.radius};"
+    >
+      <span class="w-6 flex items-center justify-center shrink-0 opacity-85">
+        <i data-lucide="${escapeHtml(glyph(link.icon))}" class="w-5 h-5"></i>
+      </span>
+
+      <span class="flex-1 min-w-0 text-center whitespace-normal break-words leading-5">
+        ${escapeHtml(link.label)}
+      </span>
+
+      <span class="w-5 flex items-center justify-center shrink-0 opacity-55">
+        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+      </span>
+    </a>
+  `).join("")}
+</div>
+    <!-- Footer -->
+    <div class="mt-auto pt-8 text-[10px] opacity-50 font-medium tracking-wide">
+      Made with CardFlow
+    </div>
+  `;
+
+  lucide.createIcons();
+}
+
+    function downloadVCard() {
+      const vcf = buildVCardString();
+      const blob = new Blob([vcf], { type: "text/vcard;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const filename = (state.profile.name || "contact").toLowerCase().replace(/[^a-z0-9]+/g, "_") + ".vcf";
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Contact card (.vcf) downloaded!");
+    }
+
+    // ------------------------------------------------------------------
+    // QR CODE MODAL
+    // ------------------------------------------------------------------
+    function openQRModal() {
+      const modal = document.getElementById("qrModal");
+      const container = document.getElementById("qrCanvasContainer");
+      container.innerHTML = "";
+
+      // A website QR opens the site. Without one, the QR holds the contact itself.
+      const qrTarget = state.contact.website
+        ? safeUrl(state.contact.website)
+        : buildVCardString(true);
+      qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+      const qr = qrcode(0, "M");
+      qr.addData(qrTarget);
+      qr.make();
+      container.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+      container.firstElementChild.setAttribute("width", 200);
+      container.firstElementChild.setAttribute("height", 200);
+      container.title = qrTarget;
+
+      document.getElementById("qrName").textContent = state.profile.name || "Your Name";
+      document.getElementById("qrSubtitle").textContent = state.contact.website || state.contact.email || "Digital Business Card";
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeQRModal() {
+      const modal = document.getElementById("qrModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // ------------------------------------------------------------------
+    // EXPORT STANDALONE HTML
+    // ------------------------------------------------------------------
+    function exportStandaloneHTML() {
+      const { profile, contact, links, theme } = state;
+      const visibleLinks = links.filter(l => l.visible);
+      const fontStack = theme.font === "serif"
+        ? "'Playfair Display', Georgia, serif"
+        : theme.font === "mono"
+          ? "'JetBrains Mono', monospace"
+          : "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
+
+      const vcardText = JSON.stringify(buildVCardString()).replace(/</g, "\\u003c");
+
+      const standalone = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(profile.name || "Digital Business Card")}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: ${theme.bgStyle};
+      color: ${theme.textColor};
+      font-family: ${fontStack};
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 20px;
+    }
+    .container { width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: center; }
+    .avatar { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; border: 4px solid rgba(255,255,255,0.65); box-shadow: 0 10px 25px rgba(0,0,0,0.15); margin-bottom: 16px; }
+    h1 { font-size: 24px; font-weight: 700; text-align: center; }
+    .title { font-size: 14px; opacity: 0.85; margin-top: 4px; text-align: center; }
+    .location { font-size: 12px; opacity: 0.75; margin-top: 6px; display: flex; align-items: center; gap: 4px; }
+    .bio { font-size: 14px; line-height: 1.5; text-align: center; opacity: 0.85; margin-top: 12px; max-width: 360px; }
+    .socials { display: flex; gap: 10px; margin-top: 18px; }
+    .social-btn { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: ${theme.cardBg}; color: ${theme.cardText}; border: ${theme.cardBorder}; box-shadow: ${theme.cardShadow}; text-decoration: none; transition: transform .18s ease; }
+    .social-btn:hover { transform: scale(1.1); }
+    .save-btn { margin-top: 18px; width: 100%; padding: 12px 16px; border: none; cursor: pointer; font-weight: 700; font-size: 13px; border-radius: ${theme.radius}; background: ${theme.textColor}; color: ${saveTextColor(theme)}; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .links { width: 100%; margin-top: 22px; display: flex; flex-direction: column; gap: 12px; }
+    .link-card { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: ${theme.cardBg}; color: ${theme.cardText}; border: ${theme.cardBorder}; box-shadow: ${theme.cardShadow}; border-radius: ${theme.radius}; text-decoration: none; font-size: 14px; font-weight: 600; transition: transform .18s ease; backdrop-filter: blur(8px); }
+    .link-card:hover { transform: translateY(-2px); }
+    .link-label { flex: 1; text-align: center; }
+    footer { margin-top: 40px; font-size: 11px; opacity: 0.5; }
+  </style>
+<\/head>
+<body>
+  <div class="container">
+    <img class="avatar" src="${escapeHtml(profile.avatar || DEFAULT_AVATAR)}" alt="${escapeHtml(profile.name)}" />
+    <h1>${escapeHtml(profile.name || "Your Name")}</h1>
+    ${profile.title ? `<p class="title">${escapeHtml(profile.title)}</p>` : ""}
+    ${profile.location ? `<div class="location"><i data-lucide="map-pin" width="13" height="13"></i><span>${escapeHtml(profile.location)}</span></div>` : ""}
+    ${profile.bio ? `<p class="bio">${escapeHtml(profile.bio)}</p>` : ""}
+
+    <div class="socials">
+      ${contact.email ? `<a class="social-btn" href="mailto:${escapeHtml(contact.email)}" title="Email"><i data-lucide="mail" width="17" height="17"></i></a>` : ""}
+      ${contact.phone ? `<a class="social-btn" href="tel:${escapeHtml(contact.phone)}" title="Phone"><i data-lucide="phone" width="17" height="17"></i></a>` : ""}
+      ${contact.whatsapp ? `<a class="social-btn" href="https://wa.me/${contact.whatsapp.replace(/\D/g, '')}" target="_blank" title="WhatsApp"><i data-lucide="message-circle" width="17" height="17"></i></a>` : ""}
+      ${contact.website ? `<a class="social-btn" href="${escapeHtml(safeUrl(contact.website))}" target="_blank" title="Website"><i data-lucide="globe" width="17" height="17"></i></a>` : ""}
+    </div>
+
+    <button class="save-btn" onclick="saveVCard()">
+      <i data-lucide="user-plus" width="16" height="16"></i> Save Contact (vCard)
+    </button>
+
+    <div class="links">
+      ${visibleLinks.map(l => `
+        <a class="link-card" href="${escapeHtml(safeUrl(l.url))}" target="_blank" rel="noopener">
+          <i data-lucide="${l.icon}" width="18" height="18"></i>
+          <span class="link-label">${escapeHtml(l.label)}</span>
+          <i data-lucide="arrow-up-right" width="16" height="16" style="opacity:0.5"></i>
+        </a>
+      `).join("")}
+    </div>
+    <footer>Built with CardFlow</footer>
+  </div>
+  <script>
+    function saveVCard() {
+      const vcf = ${vcardText};
+      const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '${(profile.name || "contact").toLowerCase().replace(/[^a-z0-9]+/g, "_")}.vcf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  <\/script>
+<\/body>
+<\/html>`;
+
+      const page = standalone.replace(/<i data-lucide="([a-z0-9-]+)" width="(\d+)" height="\d+"( style="[^"]*")?><\/i>/g,
+        (m, name, size, style) => svgIcon(name, size, style));
+      const blob = new Blob([page], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Standalone index.html downloaded!");
+    }
+
+    // ------------------------------------------------------------------
+    // COPY DATA & RESET
+    // ------------------------------------------------------------------
+    function copyShareableJSON() {
+      const json = JSON.stringify(state, null, 2);
+      const ta = document.createElement("textarea");
+      ta.value = json;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Card JSON copied to clipboard!");
+      } catch (e) {
+        showToast("Failed to copy data", "error");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function resetAllData() {
+      if (!confirm("Erase your card and restore the sample data?")) return;
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      populateProfileInputs();
+      renderLinksEditor();
+      renderThemesEditor();
+      renderPreview();
+      showToast("Builder reset to defaults");
+    }
+
+    // ------------------------------------------------------------------
+    // HELPERS
+    // ------------------------------------------------------------------
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Lucide has no brand logos, so these links get neutral icons
+    function glyph(icon) {
+      const map = { github: "code", linkedin: "users", twitter: "at-sign", instagram: "camera", youtube: "square-play" };
+      return map[icon] || icon;
+    }
+
+    function svgIcon(name, size, style = "") {
+      const key = glyph(name).replace(/(^|-)([a-z0-9])/g, (m, d, c) => c.toUpperCase());
+      const node = lucide.icons[key] || lucide.icons.Globe;
+      const svg = lucide.createElement(node);
+      svg.setAttribute("width", size);
+      svg.setAttribute("height", size);
+      return style ? svg.outerHTML.replace("<svg", "<svg" + style) : svg.outerHTML;
+    }
+
+    // Adds https:// to bare domains and blocks script links
+    function safeUrl(url) {
+      const u = String(url || "").trim();
+      if (!u) return "#";
+      if (/^[^\s/:@]+@[^\s/:@]+\.[a-z]{2,}$/i.test(u)) return "mailto:" + u;
+      if (/^(https?:|mailto:|tel:)/i.test(u)) return u;
+      if (/^[a-z][a-z0-9+.-]*:/i.test(u)) return "#";
+      return "https://" + u.replace(/^\/+/, "");
+    }
+
+    function saveTextColor(theme) {
+      if (theme.presetId !== "custom") return theme.bgSolid;
+      const hex = safeHex(theme.textColor, "#000000");
+      const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+      return (r * 299 + g * 587 + b * 114) / 1000 > 140 ? "#000000" : "#ffffff";
+    }
+
+    // -------------------------------------------------------
+    // DOWNLOAD DIGITAL CARD AS PNG
+    // -------------------------------------------------------
+ 
+
+async function waitForCardImages(root, timeoutMs = 5000) {
+  const images = Array.from(root.querySelectorAll("img"));
+  await Promise.all(
+    images.map(img => {
+      if (!img.getAttribute("crossorigin") && /^https?:\/\//i.test(img.src)) {
+        img.crossOrigin = "anonymous";
+      }
+      if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+
+      return new Promise(resolve => {
+        const timer = setTimeout(resolve, timeoutMs);
+        const done = () => {
+          clearTimeout(timer);
+          resolve();
+        };
+        img.addEventListener("load", done, { once: true });
+        img.addEventListener("error", done, { once: true });
+      });
+    })
+  );
+}
+
+async function downloadCardImage({ fullScroll = false } = {}) {
+  const phoneFrame = document.querySelector("#previewPanel .phone-frame");
+  if (!phoneFrame) {
+    showToast("Phone preview not found.", "error");
+    return;
+  }
+
+  if (typeof html2canvas === "undefined") {
+    showToast("Image library not loaded. Refresh and try again.", "error");
+    return;
+  }
+
+  let captureContainer = null;
+
+  try {
+    showToast("Preparing your phone card image...");
+
+    if (document.fonts?.ready) {
+      await document.fonts.ready;
+    }
+
+    const rect = phoneFrame.getBoundingClientRect();
+    if (!rect.width || !rect.height) {
+      throw new Error("Phone preview is not visible.");
+    }
+
+    const clonedPhone = phoneFrame.cloneNode(true);
+    const clonedScreen = clonedPhone.querySelector("#phoneScreen");
+
+    const screenClientHeight = clonedScreen?.clientHeight || rect.height;
+    const frameChromeOffset = Math.max(0, rect.height - screenClientHeight);
+    const contentHeight = clonedScreen ? clonedScreen.scrollHeight : rect.height;
+    const exportHeight = fullScroll
+      ? Math.max(rect.height, contentHeight + frameChromeOffset)
+      : rect.height;
+
+    clonedPhone.style.setProperty("width", `${rect.width}px`, "important");
+    clonedPhone.style.setProperty("height", `${exportHeight}px`, "important");
+    clonedPhone.style.setProperty("min-height", `${exportHeight}px`, "important");
+    clonedPhone.style.setProperty("max-height", "none", "important");
+    clonedPhone.style.setProperty("aspect-ratio", "auto", "important");
+    clonedPhone.style.setProperty("margin", "0", "important");
+    clonedPhone.style.setProperty("transform", "none", "important");
+    clonedPhone.style.flexShrink = "0";
+
+    if (clonedScreen) {
+      clonedScreen.scrollTop = 0;
+      if (fullScroll) {
+        clonedScreen.style.setProperty("height", "auto", "important");
+        clonedScreen.style.setProperty("max-height", "none", "important");
+        clonedScreen.style.setProperty("overflow", "visible", "important");
+      }
+    }
+
+    captureContainer = document.createElement("div");
+    captureContainer.style.cssText = `
+      position: fixed;
+      left: -10000px;
+      top: 0;
+      width: ${rect.width}px;
+      height: ${exportHeight}px;
+      overflow: hidden;
+      z-index: -9999;
+      pointer-events: none;
+    `;
+
+    captureContainer.appendChild(clonedPhone);
+    document.body.appendChild(captureContainer);
+
+    await waitForCardImages(clonedPhone);
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+    const scale = Math.min(3, Math.max(2, window.devicePixelRatio || 2));
+
+    const canvas = await html2canvas(clonedPhone, {
+      scale,
+      backgroundColor: null,
+      useCORS: true,
+      allowTaint: false,
+      logging: false,
+      width: rect.width,
+      height: exportHeight,
+      windowWidth: document.documentElement.clientWidth || window.innerWidth,
+      windowHeight: Math.max(document.documentElement.clientHeight || window.innerHeight, exportHeight),
+      scrollX: 0,
+      scrollY: 0
+    });
+
+    if (!canvas.width || !canvas.height) {
+      throw new Error("Image generation returned an empty canvas.");
+    }
+
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob(
+        b => (b ? resolve(b) : reject(new Error("Could not create PNG file."))),
+        "image/png"
+      );
+    });
+
+    const imageUrl = URL.createObjectURL(blob);
+    const filename =
+      (state.profile?.name || "card")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "card";
+
+    const link = document.createElement("a");
+    link.href = imageUrl;
+    link.download = `${filename}-digital-card.png`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(imageUrl), 3000);
+    showToast("Your phone card image is ready!");
+  } catch (error) {
+    console.error("Phone card image export failed:", error);
+    showToast("Image download failed. Check the browser console.", "error");
+  } finally {
+    captureContainer?.remove();
+  }
+}
+    // -------------------------------------------------------
+    // CREATE SHAREABLE PROFILE URL
+    // -------------------------------------------------------
+    function createCardShareLink() {
+      const json = JSON.stringify(state);
+
+      const bytes = new TextEncoder().encode(json);
+      let binary = "";
+
+      bytes.forEach(byte => {
+        binary += String.fromCharCode(byte);
+      });
+
+      const encoded = btoa(binary)
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "");
+
+      return window.location.origin +
+        window.location.pathname +
+        "#card=" + encoded;
+    }
+
+
+    // -------------------------------------------------------
+    // COPY SHAREABLE LINK
+    // -------------------------------------------------------
+    async function copyCardShareLink() {
+      try {
+        const link = createCardShareLink();
+
+        if (link.length > 7000) {
+          showToast("Your card is too large for a shareable URL. Try using a smaller profile image.", "error");
+          return;
+        }
+
+        await navigator.clipboard.writeText(link);
+        showToast("Your card link has been copied!");
+
+      } catch (error) {
+        showToast("Could not copy your card link", "error");
+      }
+    }
+
+
+    // -------------------------------------------------------
+    // SHARE THROUGH SOCIAL PLATFORMS
+    // -------------------------------------------------------
+    function shareCard(platform) {
+      const link = createCardShareLink();
+      const name = state.profile.name || "My Digital Business Card";
+      const message = `Check out ${name}'s digital business card: ${link}`;
+
+      if (link.length > 7000) {
+        showToast("Your card is too large to share as a URL.", "error");
+        return;
+      }
+
+      const encodedLink = encodeURIComponent(link);
+      const encodedMessage = encodeURIComponent(message);
+
+      const shareUrls = {
+        whatsapp: `https://wa.me/?text=${encodedMessage}`,
+        facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedLink}`,
+        x: `https://twitter.com/intent/tweet?text=${encodeURIComponent("Connect with " + name)}&url=${encodedLink}`,
+        telegram: `https://t.me/share/url?url=${encodedLink}&text=${encodeURIComponent("Check out my digital business card")}`,
+        email: `mailto:?subject=${encodeURIComponent(name + " | Digital Business Card")}&body=${encodedMessage}`
+      };
+
+      if (!shareUrls[platform]) return;
+
+      window.open(shareUrls[platform], "_blank", "noopener,noreferrer");
+    }
+
+
+    // -------------------------------------------------------
+    // NATIVE DEVICE SHARING
+    // -------------------------------------------------------
+    async function shareCardNative() {
+      const link = createCardShareLink();
+
+      if (link.length > 7000) {
+        showToast("Your card is too large to share as a URL.", "error");
+        return;
+      }
+
+      const shareData = {
+        title: state.profile.name + " | Digital Business Card",
+        text: "Connect with me through my digital business card.",
+        url: link
+      };
+
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+        } catch (error) {
+          if (error.name !== "AbortError") {
+            showToast("Sharing was unsuccessful", "error");
+          }
+        }
+      } else {
+        copyCardShareLink();
+      }
+    }
+
+    // -------------------------------------------------------
+    // LOAD SHARED CARD ON ANOTHER DEVICE
+    // -------------------------------------------------------
+    function loadSharedCardFromUrl() {
+      const match = window.location.hash.match(/#card=([A-Za-z0-9_-]+)/);
+
+      if (!match) return false;
+
+      try {
+        const encoded = match[1]
+          .replace(/-/g, "+")
+          .replace(/_/g, "/");
+
+        const binary = atob(encoded);
+        const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+        const sharedState = JSON.parse(
+          new TextDecoder().decode(bytes)
+        );
+
+        if (
+          !sharedState.profile ||
+          !sharedState.contact ||
+          !Array.isArray(sharedState.links) ||
+          !sharedState.theme
+        ) {
+          throw new Error("Invalid card data");
+        }
+
+        state = {
+          profile: { ...DEFAULT_STATE.profile, ...sharedState.profile },
+          contact: { ...DEFAULT_STATE.contact, ...sharedState.contact },
+          links: sharedState.links,
+          theme: { ...DEFAULT_STATE.theme, ...sharedState.theme }
+        };
+
+        renderPreview();
+
+        const screen = document.getElementById("phoneScreen");
+
+        screen.className = "w-full flex flex-col items-center px-6 py-10 min-h-screen";
+        screen.style.height = "auto";
+        screen.style.minHeight = "100vh";
+        screen.style.overflow = "visible";
+        screen.style.maxWidth = "440px";
+        screen.style.margin = "0 auto";
+
+        const viewer = document.createElement("main");
+
+        viewer.style.cssText = `
+          min-height:100vh;
+          width:100%;
+          background:${state.theme.bgStyle};
+          display:flex;
+          flex-direction:column;
+          align-items:center;
+          padding:24px 16px;
+        `;
+
+        const branding = document.createElement("div");
+        branding.style.cssText = `
+          width:100%;
+          max-width:440px;
+          display:flex;
+          justify-content:space-between;
+          align-items:center;
+          margin-bottom:20px;
+          font-family:Arial,sans-serif;
+        `;
+
+        branding.innerHTML = `
+          <strong style="font-size:15px;color:${state.theme.textColor}">
+            CardFlow
+          </strong>
+          <span style="font-size:11px;color:${state.theme.textColor};opacity:.65">
+            Digital Business Card
+          </span>
+        `;
+
+        const footer = document.createElement("p");
+        footer.textContent = "Create your own digital business card with CardFlow.";
+        footer.style.cssText = `
+          font:12px Arial,sans-serif;
+          margin-top:25px;
+          text-align:center;
+          color:${state.theme.textColor};
+          opacity:.65;
+        `;
+
+        viewer.appendChild(branding);
+        viewer.appendChild(screen);
+        viewer.appendChild(footer);
+
+        document.body.replaceChildren(viewer);
+
+        document.title = (state.profile.name || "Digital Business Card") +
+          " | CardFlow";
+
+        return true;
+
+      } catch (error) {
+        console.error("Could not load shared card:", error);
+        showToast("This shared card link is invalid or damaged.", "error");
+        return false;
+      }
+    }
+    function safeHex(val, fallback) {
+      return /^#[0-9a-fA-F]{6}$/.test(val) ? val : fallback;
+    }
+
+    // ------------------------------------------------------------------
+    // INIT
+    // ------------------------------------------------------------------
+
+window.addEventListener("DOMContentLoaded", () => {
+
+  // If this is a shared card, display the public card instead.
+  if (loadSharedCardFromUrl()) {
+    lucide.createIcons();
+    return;
+  }
+
+  // Otherwise, load the normal CardFlow editor.
+  populateProfileInputs();
+  renderLinksEditor();
+  renderThemesEditor();
+  renderPreview();
+  lucide.createIcons();
+
+    });
+  </script>
+</body>
+</html>
